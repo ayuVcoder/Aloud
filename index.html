@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aloud — Voice-First Micro-Reader</title>
+  <!-- Editorial Serif + Clean Sans-Serif Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-mode="podcast">
+
+  <!-- Ambient Mode-Reactive Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="brand" id="brandLogo" aria-label="Aloud">
+      <span class="brand-text">A</span>
+      <!-- #1 Soundwave "l" -->
+      <span class="soundwave-l" aria-hidden="true">
+        <span class="bar b1"></span>
+        <span class="bar b2"></span>
+        <span class="bar b3"></span>
+      </span>
+      <span class="brand-text">oud</span>
+    </div>
+
+    <nav class="header-actions">
+      <button type="button" class="ghost-btn" id="openPromptsBtn">
+        Prompts
+      </button>
+      <button type="button" class="ghost-btn status-btn" id="openSettingsBtn">
+        <span class="status-dot" id="apiStatusDot"></span>
+        <span id="apiStatusLabel">Demo</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Fluid Container -->
+  <main class="app-container">
+
+    <!-- STEP 1: COMPOSE VIEW -->
+    <section id="composeView" class="view active-view">
+      <div class="hero-copy">
+        <h1>Turn dense text into calm, spoken audio.</h1>
+        <p>Paste your notes or an article, pick a voice style, and listen.</p>
+      </div>
+
+      <!-- Borderless Glass Input -->
+      <div class="compose-card glass">
+        <textarea
+          id="inputText"
+          rows="7"
+          placeholder="Paste college notes, a long article, or any passage here..."
+          aria-label="Text to convert to spoken script"
+        ></textarea>
+
+        <div class="compose-footer">
+          <div class="sample-chips" aria-label="Quick sample texts">
+            <span class="chips-label">Try a sample:</span>
+            <button type="button" class="chip" data-sample="notes">College Notes</button>
+            <button type="button" class="chip" data-sample="article">Tech Article</button>
+            <button type="button" class="chip" data-sample="story">Short Passage</button>
+          </div>
+          <span class="word-count" id="wordCount">0 words</span>
+        </div>
+      </div>
+
+      <!-- 3-Mode Sliding Pill -->
+      <div class="mode-selector glass" role="radiogroup" aria-label="Reading mode">
+        <button type="button" class="mode-pill active" data-mode="podcast" aria-checked="true">
+          Podcast Host
+        </button>
+        <button type="button" class="mode-pill" data-mode="revision" aria-checked="false">
+          Exam Revision
+        </button>
+        <button type="button" class="mode-pill" data-mode="storyteller" aria-checked="false">
+          Storyteller
+        </button>
+      </div>
+
+      <!-- Primary Action -->
+      <button type="button" class="primary-btn" id="generateBtn">
+        <span class="btn-label">Generate &amp; Listen</span>
+        <span class="btn-loader" aria-hidden="true"></span>
+      </button>
+    </section>
+
+    <!-- STEP 2: LISTEN VIEW -->
+    <section id="listenView" class="view" hidden>
+      <div class="listen-top">
+        <button type="button" class="ghost-btn" id="backToEditBtn">
+          &larr; Edit Text
+        </button>
+        <span class="active-mode-badge" id="activeModeBadge">Podcast Host</span>
+        <button type="button" class="ghost-btn" id="copyScriptBtn">
+          Copy Script
+        </button>
+      </div>
+
+      <!-- Glowing Voice Orb Centerpiece -->
+      <div class="orb-stage">
+        <div class="voice-orb" id="voiceOrb" aria-hidden="true">
+          <div class="orb-ring ring-1"></div>
+          <div class="orb-ring ring-2"></div>
+          <div class="orb-core"></div>
+        </div>
+        <p class="playback-status" id="playbackStatus">Ready to listen</p>
+      </div>
+
+      <!-- Editorial Script Output -->
+      <article class="script-card glass">
+        <p id="scriptOutput" class="script-text"></p>
+        <p id="demoNotice" class="demo-notice" hidden>
+          Demo Mode active — add a free Gemini API key in Settings for live AI rewriting on custom text.
+        </p>
+      </article>
+
+      <!-- Floating Bottom Audio Dock -->
+      <div class="audio-dock glass" role="region" aria-label="Audio controls">
+        <div class="dock-main-controls">
+          <button type="button" class="dock-btn play-btn" id="playPauseBtn" aria-label="Play or Pause">
+            ▶ Play
+          </button>
+          <button type="button" class="dock-btn" id="stopBtn" aria-label="Stop">
+            ■ Stop
+          </button>
+        </div>
+
+        <div class="dock-secondary-controls">
+          <button type="button" class="dock-btn speed-btn" id="speedBtn" aria-label="Playback speed">
+            1.0x
+          </button>
+          <select id="voiceSelect" class="voice-select" aria-label="Select voice">
+            <option value="">Default Voice</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL 1: PROMPT ARCHITECTURE (For Judges) -->
+  <div class="modal-backdrop" id="promptsModal" hidden>
+    <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="promptsModalTitle">
+      <div class="modal-header">
+        <h2 id="promptsModalTitle">Prompt Architecture</h2>
+        <button type="button" class="icon-close" data-close="promptsModal" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-sub">
+        Every mode enforces speech-first output: plain spoken prose, natural breathing pauses, and zero markdown symbols.
+      </p>
+      <div class="prompt-list" id="promptArchitectureList">
+        <!-- Populated dynamically from script.js so it always stays in sync -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SETTINGS (Gemini API Key) -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">AI Settings</h2>
+        <button type="button" class="icon-close" data-close="settingsModal" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-sub">
+        Paste a free Gemini API key from Google AI Studio to unlock live AI rewriting on any custom text. Your key stays in your browser's local storage.
+      </p>
+      <label class="field-label" for="apiKeyInput">Gemini API Key</label>
+      <input
+        type="password"
+        id="apiKeyInput"
+        class="text-input"
+        placeholder="AIza..."
+        autocomplete="off"
+      />
+      <div class="modal-actions">
+        <button type="button" class="ghost-btn" id="clearKeyBtn">Clear Key</button>
+        <button type="button" class="primary-btn small-btn" id="saveKeyBtn">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
