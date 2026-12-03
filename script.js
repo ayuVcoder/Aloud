@@ -3,22 +3,24 @@
    ========================================================= */
 
 const STORAGE_KEY = "aloud_gemini_api_key";
-const SPEEDS = [0.8, 1.0, 1.25, 1.5];
 
 /* 1. System Prompts (Single source of truth for API + Judges Modal) */
 const MODES = {
   podcast: {
     label: "Podcast Host",
+    rate: 1.0,
     prompt:
       "You are a warm, engaging podcast host. Rewrite the provided text into a natural, conversational spoken script (120–180 words). Start with a quick 1-sentence hook, break down any dense jargon into everyday language, and use smooth spoken transitions. Output plain spoken text only—no markdown, no bullet points, no stage directions, and no hashtags."
   },
   revision: {
     label: "Exam Revision",
+    rate: 1.05,
     prompt:
       "You are a sharp, high-retention study coach. Distill the provided text into a clear, structured spoken revision brief (100–160 words). Lead with the core concept, cover only the key takeaways in short, punchy sentences, and end with a single memorable takeaway line. Use periods and short paragraphs to create natural pauses. Output plain spoken text only—no markdown, no symbols, and no bullet characters."
   },
   storyteller: {
     label: "Storyteller",
+    rate: 0.95,
     prompt:
       "You are a calm, expressive audiobook narrator. Transform the provided text into smooth, flowing spoken prose (120–180 words) with gentle rhythm and vivid clarity. Soften abrupt or robotic sentences so they feel effortless to listen to. Output plain spoken text only—no markdown, no lists, and no formatting symbols."
   }
@@ -66,7 +68,10 @@ const state = {
   mode: "podcast",
   activeSampleKey: null,
   currentScript: "",
-  speedIndex: 1, // 1.0x
+  chunks: [],
+  chunkIndex: 0,
+  charOffset: 0,
+  sessionId: 0,
   voices: [],
   isSpeaking: false,
   isPaused: false
@@ -91,7 +96,6 @@ const els = {
   demoNotice: document.getElementById("demoNotice"),
   playPauseBtn: document.getElementById("playPauseBtn"),
   stopBtn: document.getElementById("stopBtn"),
-  speedBtn: document.getElementById("speedBtn"),
   voiceSelect: document.getElementById("voiceSelect"),
   openPromptsBtn: document.getElementById("openPromptsBtn"),
   openSettingsBtn: document.getElementById("openSettingsBtn"),
@@ -113,6 +117,8 @@ function init() {
   syncApiStatus();
   loadVoices();
   bindEvents();
+
+  if (els.stopBtn) els.stopBtn.textContent = "Stop";
 
   if ("speechSynthesis" in window) {
     window.speechSynthesis.onvoiceschanged = loadVoices;
@@ -147,13 +153,11 @@ function syncApiStatus() {
    Event Listeners
    ========================================================= */
 function bindEvents() {
-  // Live word counter
   els.inputText.addEventListener("input", () => {
     state.activeSampleKey = null;
     updateWordCount();
   });
 
-  // Sample chips
   els.chips.forEach((chip) => {
     chip.addEventListener("click", () => {
       const key = chip.dataset.sample;
@@ -164,7 +168,6 @@ function bindEvents() {
     });
   });
 
-  // Mode selector pills
   els.modePills.forEach((pill) => {
     pill.addEventListener("click", () => {
       const mode = pill.dataset.mode;
@@ -179,17 +182,14 @@ function bindEvents() {
     });
   });
 
-  // Generate & Listen
   els.generateBtn.addEventListener("click", handleGenerate);
 
-  // Back to Edit
   els.backToEditBtn.addEventListener("click", () => {
     stopSpeech();
     els.listenView.hidden = true;
     els.composeView.hidden = false;
   });
 
-  // Copy Script
   els.copyScriptBtn.addEventListener("click", async () => {
     if (!state.currentScript) return;
     try {
@@ -202,25 +202,15 @@ function bindEvents() {
     }
   });
 
-  // Audio Dock Controls
   els.playPauseBtn.addEventListener("click", togglePlayPause);
   els.stopBtn.addEventListener("click", stopSpeech);
 
-  els.speedBtn.addEventListener("click", () => {
-    state.speedIndex = (state.speedIndex + 1) % SPEEDS.length;
-    els.speedBtn.textContent = `${SPEEDS[state.speedIndex]}x`;
-    if (state.isSpeaking && !state.isPaused) {
-      speakScript(state.currentScript);
-    }
-  });
-
   els.voiceSelect.addEventListener("change", () => {
     if (state.isSpeaking && !state.isPaused) {
-      speakScript(state.currentScript);
+      speakCurrentChunk();
     }
   });
 
-  // Modals
   els.openPromptsBtn.addEventListener("click", () => (els.promptsModal.hidden = false));
   els.openSettingsBtn.addEventListener("click", () => (els.settingsModal.hidden = false));
 
@@ -236,7 +226,6 @@ function bindEvents() {
     });
   });
 
-  // Settings Save / Clear
   els.saveKeyBtn.addEventListener("click", () => {
     const val = els.apiKeyInput.value.trim();
     if (val) {
@@ -272,7 +261,7 @@ async function handleGenerate() {
 
   setLoading(true);
   let script = "";
-  let usedDemo = false;
+  let noticeMsg = "";
   const apiKey = getApiKey();
 
   if (apiKey) {
@@ -281,51 +270,87 @@ async function handleGenerate() {
     } catch (err) {
       console.warn("Gemini API fallback triggered:", err);
       script = buildDemoScript(rawText);
-      usedDemo = true;
+      noticeMsg = `Live AI failed (${err.message}) — showing Demo Mode fallback.`;
     }
   } else {
-    // Brief natural pause so the transition feels smooth
     await new Promise((r) => setTimeout(r, 450));
     script = buildDemoScript(rawText);
-    usedDemo = true;
+    noticeMsg = "Demo Mode active — add a free Gemini API key in Settings for live AI rewriting on custom text.";
   }
 
   setLoading(false);
-  openListenView(script, usedDemo);
+  openListenView(script, noticeMsg);
 }
 
 async function callGeminiAPI(apiKey, systemPrompt, userText) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      system_instruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ parts: [{ text: userText }] }],
-      generationConfig: { temperature: 0.7 }
-    })
-  });
-
-  if (!response.ok) {
-    throw new Error(`API error: ${response.status}`);
+  const listRes = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+  );
+  if (!listRes.ok) {
+    throw new Error(`Model lookup failed: ${listRes.status}`);
   }
 
-  const data = await response.json();
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) throw new Error("Empty response from Gemini");
+  const listData = await listRes.json();
+  const candidates = (listData.models || [])
+    .filter(
+      (m) =>
+        (m.supportedGenerationMethods || []).includes("generateContent") &&
+        /gemini/i.test(m.name) &&
+        !/image|tts|audio|live|vision|embedding|aqa|robotics|computer/i.test(m.name)
+    )
+    .sort((a, b) => {
+      const score = (n) => (/flash-lite/i.test(n) ? 0 : /flash/i.test(n) ? 1 : 2);
+      return score(a.name) - score(b.name);
+    })
+    .slice(0, 4);
 
-  // Strip any stray markdown symbols just in case
-  return text.replace(/[*#_`>-]/g, "").trim();
+  if (!candidates.length) {
+    throw new Error("No compatible text Gemini model found");
+  }
+
+  let lastError = "Unknown error";
+
+  for (const model of candidates) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/${model.name}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: `${systemPrompt}\n\nText to rewrite:\n${userText}` }]
+          }
+        ],
+        generationConfig: { temperature: 0.7 }
+      })
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (text) return text.replace(/[*#_`>-]/g, "").trim();
+    } else {
+      let detail = `${response.status}`;
+      try {
+        const errData = await response.json();
+        if (errData?.error?.message) detail = `${response.status}: ${errData.error.message}`;
+      } catch {}
+      lastError = `${model.name} — ${detail}`;
+      if (response.status === 503 || response.status === 429) continue;
+      throw new Error(lastError);
+    }
+  }
+
+  throw new Error(lastError);
 }
 
 function buildDemoScript(rawText) {
-  // 1. If user clicked a pre-loaded sample, return its exact engineered script
   if (state.activeSampleKey && SAMPLES[state.activeSampleKey]) {
     return SAMPLES[state.activeSampleKey].scripts[state.mode];
   }
 
-  // 2. Otherwise, lightly format custom text for clean speech in Demo Mode
   const cleaned = rawText.replace(/[*#_`]/g, "").replace(/\s+/g, " ").trim();
   if (state.mode === "podcast") {
     return `Here is a quick spoken take on what you shared. ${cleaned}`;
@@ -341,11 +366,17 @@ function setLoading(loading) {
   els.btnLabel.textContent = loading ? "Shaping your script..." : "Generate & Listen";
 }
 
-function openListenView(script, usedDemo) {
+function openListenView(script, noticeMsg) {
   state.currentScript = script;
   els.activeModeBadge.textContent = MODES[state.mode].label;
   els.scriptOutput.textContent = script;
-  els.demoNotice.hidden = !usedDemo;
+
+  if (noticeMsg) {
+    els.demoNotice.textContent = noticeMsg;
+    els.demoNotice.hidden = false;
+  } else {
+    els.demoNotice.hidden = true;
+  }
 
   els.composeView.hidden = true;
   els.listenView.hidden = false;
@@ -354,8 +385,11 @@ function openListenView(script, usedDemo) {
 }
 
 /* =========================================================
-   Web Speech API (Browser Audio Engine)
+   Web Speech API (Hybrid Word + Sentence Tracking Engine)
    ========================================================= */
+let activeUtterance = null;
+let speakTimer = null;
+
 function loadVoices() {
   if (!("speechSynthesis" in window)) return;
   const voices = window.speechSynthesis.getVoices();
@@ -370,73 +404,80 @@ function loadVoices() {
     .join("");
 }
 
-function speakScript(text) {
+function splitIntoChunks(text) {
+  const matches = text.match(/[^.!?]+[.!?]*(\s|$)/g);
+  if (!matches) return [text];
+  return matches.map((s) => s.trim()).filter(Boolean);
+}
+
+function speakScript(text, startIndex = 0) {
   if (!("speechSynthesis" in window)) {
     els.playbackStatus.textContent = "Speech synthesis is not supported in this browser.";
     return;
   }
 
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.rate = SPEEDS[state.speedIndex];
-
-  const chosenVoice = state.voices.find((v) => v.name === els.voiceSelect.value);
-  if (chosenVoice) utterance.voice = chosenVoice;
-
-  utterance.onstart = () => {
-    state.isSpeaking = true;
-    state.isPaused = false;
-    updatePlaybackUI("Speaking...", "⏸ Pause", true);
-  };
-
-  utterance.onend = () => {
-    state.isSpeaking = false;
-    state.isPaused = false;
-    updatePlaybackUI("Finished listening", "▶ Replay", false);
-  };
-
-  utterance.onerror = () => {
-    state.isSpeaking = false;
-    state.isPaused = false;
-    updatePlaybackUI("Ready to listen", "▶ Play", false);
-  };
-
-  window.speechSynthesis.speak(utterance);
+  state.chunks = splitIntoChunks(text);
+  state.chunkIndex = startIndex;
+  state.charOffset = 0;
+  state.isPaused = false;
+  speakCurrentChunk();
 }
 
-function togglePlayPause() {
+function speakCurrentChunk() {
   if (!("speechSynthesis" in window)) return;
 
-  if (!state.isSpeaking) {
-    speakScript(state.currentScript);
+  clearTimeout(speakTimer);
+
+  if (state.chunkIndex >= state.chunks.length) {
+    state.isSpeaking = false;
+    state.isPaused = false;
+    state.chunkIndex = 0;
+    state.charOffset = 0;
+    updatePlaybackUI("Finished listening", "Replay", false);
     return;
   }
 
-  if (state.isPaused) {
-    window.speechSynthesis.resume();
-    state.isPaused = false;
-    updatePlaybackUI("Speaking...", "⏸ Pause", true);
-  } else {
-    window.speechSynthesis.pause();
-    state.isPaused = true;
-    updatePlaybackUI("Paused", "▶ Resume", false);
-  }
-}
-
-function stopSpeech() {
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
-  state.isSpeaking = false;
+  state.sessionId += 1;
+  const currentSession = state.sessionId;
+  state.isSpeaking = true;
   state.isPaused = false;
-  updatePlaybackUI("Ready to listen", "▶ Play", false);
-}
+  updatePlaybackUI("Speaking...", "Pause", true);
 
-function updatePlaybackUI(statusText, btnText, speakingAnimation) {
-  els.playbackStatus.textContent = statusText;
-  els.playPauseBtn.textContent = btnText;
-  els.body.classList.toggle("is-speaking", speakingAnimation);
-}
+  window.speechSynthesis.cancel();
 
-init();
-      
+  speakTimer = setTimeout(() => {
+    if (currentSession !== state.sessionId || state.isPaused) return;
+
+    const fullSentence = state.chunks[state.chunkIndex];
+    const baseOffset = state.charOffset;
+    const textToSpeak = fullSentence.slice(baseOffset).trim();
+
+    if (!textToSpeak) {
+      state.chunkIndex += 1;
+      state.charOffset = 0;
+      speakCurrentChunk();
+      return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(textToSpeak);
+    utterance.rate = MODES[state.mode]?.rate || 1.0;
+
+    const chosenVoice = state.voices.find((v) => v.name === els.voiceSelect.value);
+    if (chosenVoice) utterance.voice = chosenVoice;
+
+    utterance.onboundary = (event) => {
+      if (currentSession !== state.sessionId || state.isPaused) return;
+      if (typeof event.charIndex === "number") {
+        state.charOffset = baseOffset + event.charIndex;
+      }
+    };
+
+    utterance.onend = () => {
+      if (currentSession !== state.sessionId || state.isPaused) return;
+      state.chunkIndex += 1;
+      state.charOffset = 0;
+      speakCurrentChunk();
+    };
+
+    utterance.onerror = (event) => {
+   
