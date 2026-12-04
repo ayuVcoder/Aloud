@@ -3,7 +3,7 @@
 **Aloud** is a lightweight, voice-first web application built for **PromptWars x Vantix ai**. It uses speech-first prompt engineering to transform dense text—like college notes, long articles, or passages—into natural spoken scripts and reads them aloud directly in the browser using the Web Speech API.
 
 ## Live Demo
-**[Open Aloud Live](https://ayuvcoder.github.io/aloud/)**
+**[Open Aloud Live](https://ayuvcoder.github.io/Aloud/)**
 
 ## Why Aloud?
 Most AI tools output walls of markdown text that still force you to stare at a screen. **Aloud** reshapes written content specifically for the ear—stripping formatting symbols, smoothing out robotic phrasing, and adding natural pacing so you can listen while walking, revising, or resting your eyes.
