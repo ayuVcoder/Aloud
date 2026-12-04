@@ -480,4 +480,59 @@ function speakCurrentChunk() {
     };
 
     utterance.onerror = (event) => {
+      if (currentSession !== state.sessionId) return;
+      if (event.error === "canceled" || event.error === "interrupted") return;
+      state.isSpeaking = false;
+      state.isPaused = false;
+      updatePlaybackUI("Ready to listen", "Play", false);
+    };
+
+    activeUtterance = utterance;
+    window.speechSynthesis.speak(utterance);
+  }, 50);
+}
+
+function togglePlayPause() {
+  if (!("speechSynthesis" in window)) return;
+
+  if (state.isPaused) {
+    state.isPaused = false;
+    speakCurrentChunk();
+    return;
+  }
+
+  if (state.isSpeaking) {
+    clearTimeout(speakTimer);
+    state.isPaused = true;
+    state.isSpeaking = false;
+    state.sessionId += 1;
+    window.speechSynthesis.cancel();
+    updatePlaybackUI("Paused", "Resume", false);
+    return;
+  }
+
+  speakScript(state.currentScript, 0);
+}
+
+function stopSpeech() {
+  clearTimeout(speakTimer);
+  state.sessionId += 1;
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+  state.isSpeaking = false;
+  state.isPaused = false;
+  state.chunkIndex = 0;
+  state.charOffset = 0;
+  updatePlaybackUI("Ready to listen", "Play", false);
+}
+
+function updatePlaybackUI(statusText, btnText, speakingAnimation) {
+  els.playbackStatus.textContent = statusText;
+  els.playPauseBtn.textContent = btnText;
+  els.body.classList.toggle("is-speaking", speakingAnimation);
+}
+
+init();
+
    
