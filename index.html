@@ -22,7 +22,6 @@
   <header class="app-header">
     <div class="brand" id="brandLogo" aria-label="Aloud">
       <span class="brand-text">A</span>
-      <!-- #1 Soundwave "l" -->
       <span class="soundwave-l" aria-hidden="true">
         <span class="bar b1"></span>
         <span class="bar b2"></span>
@@ -32,9 +31,6 @@
     </div>
 
     <nav class="header-actions">
-      <button type="button" class="ghost-btn" id="openPromptsBtn">
-        Prompts
-      </button>
       <button type="button" class="ghost-btn status-btn" id="openSettingsBtn">
         <span class="status-dot" id="apiStatusDot"></span>
         <span id="apiStatusLabel">Demo</span>
@@ -47,114 +43,304 @@
 
     <!-- STEP 1: COMPOSE VIEW -->
     <section id="composeView" class="view active-view">
-      <div class="hero-copy">
-        <h1>Turn dense text into calm, spoken audio.</h1>
-        <p>Paste your notes or an article, pick a voice style, and listen.</p>
-      </div>
-
-      <!-- Borderless Glass Input -->
-      <div class="compose-card glass">
-        <textarea
-          id="inputText"
-          rows="7"
-          placeholder="Paste college notes, a long article, or any passage here..."
-          aria-label="Text to convert to spoken script"
-        ></textarea>
-
-        <div class="compose-footer">
-          <div class="sample-chips" aria-label="Quick sample texts">
-            <span class="chips-label">Try a sample:</span>
-            <button type="button" class="chip" data-sample="notes">College Notes</button>
-            <button type="button" class="chip" data-sample="article">Tech Article</button>
-            <button type="button" class="chip" data-sample="story">Short Passage</button>
-          </div>
-          <span class="word-count" id="wordCount">0 words</span>
+      <div class="composer-shell">
+        <div class="hero-copy">
+          <h1>Turn dense text into calm, spoken audio.</h1>
+          <p>Paste your notes or an article, pick a voice style, and listen.</p>
         </div>
+
+        <!-- Borderless Glass Input -->
+        <div class="compose-card glass">
+          <textarea
+            id="inputText"
+            rows="7"
+            placeholder="Paste college notes, a long article, or any passage here..."
+            aria-label="Text to convert to spoken script"
+          ></textarea>
+
+          <div class="compose-footer">
+            <div class="compose-tools">
+              <div class="sample-menu-wrap">
+                <button
+                  type="button"
+                  class="tool-icon-btn"
+                  id="sampleMenuBtn"
+                  aria-label="Sample prompts"
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                  title="Sample prompts"
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                </button>
+
+                <!-- Desktop Popover / Mobile Bottom Sheet -->
+                <div class="sample-menu-backdrop" id="sampleMenuBackdrop" hidden></div>
+                <div class="sample-menu glass" id="sampleMenu" role="dialog" aria-label="Sample prompts" hidden>
+                  <div class="sample-menu-tabs" role="tablist" aria-label="Prompt categories">
+                    <button type="button" class="sample-tab active" role="tab" aria-selected="true" data-category="notes">
+                      College Notes
+                    </button>
+                    <button type="button" class="sample-tab" role="tab" aria-selected="false" data-category="articles">
+                      Tech Articles
+                    </button>
+                    <button type="button" class="sample-tab" role="tab" aria-selected="false" data-category="passages">
+                      Short Passages
+                    </button>
+                  </div>
+                  <div class="sample-menu-list" id="sampleMenuList"></div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="tool-icon-btn"
+                id="clearTextBtn"
+                aria-label="Clear text"
+                title="Clear text"
+                disabled
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  <path d="M10 11v6"></path>
+                  <path d="M14 11v6"></path>
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                </svg>
+              </button>
+            </div>
+
+            <span class="word-count" id="wordCount">0 words</span>
+          </div>
+        </div>
+
+        <!-- 3-Mode Sliding Pill -->
+        <div class="mode-selector glass" role="radiogroup" aria-label="Reading mode">
+          <button type="button" class="mode-pill active" data-mode="podcast" aria-checked="true">
+            Podcast Host
+          </button>
+          <button type="button" class="mode-pill" data-mode="revision" aria-checked="false">
+            Exam Revision
+          </button>
+          <button type="button" class="mode-pill" data-mode="storyteller" aria-checked="false">
+            Storyteller
+          </button>
+        </div>
+
+        <!-- Primary Action -->
+        <button type="button" class="primary-btn" id="generateBtn">
+          <span class="btn-label">Generate &amp; Listen</span>
+          <span class="btn-loader" aria-hidden="true"></span>
+        </button>
       </div>
 
-      <!-- 3-Mode Sliding Pill -->
-      <div class="mode-selector glass" role="radiogroup" aria-label="Reading mode">
-        <button type="button" class="mode-pill active" data-mode="podcast" aria-checked="true">
-          Podcast Host
-        </button>
-        <button type="button" class="mode-pill" data-mode="revision" aria-checked="false">
-          Exam Revision
-        </button>
-        <button type="button" class="mode-pill" data-mode="storyteller" aria-checked="false">
-          Storyteller
-        </button>
-      </div>
+      <!-- HOMEPAGE SHOWCASE SECTIONS -->
+      <div class="home-showcase">
 
-      <!-- Primary Action -->
-      <button type="button" class="primary-btn" id="generateBtn">
-        <span class="btn-label">Generate &amp; Listen</span>
-        <span class="btn-loader" aria-hidden="true"></span>
-      </button>
+        <!-- 1. How It Works -->
+        <section class="home-section" aria-labelledby="howItWorksTitle">
+          <h2 class="section-heading" id="howItWorksTitle">How It Works</h2>
+          <div class="steps-strip glass">
+            <div class="step-item">
+              <span class="step-num">01</span>
+              <h3>Paste or Pick</h3>
+              <p>Drop in lecture notes, articles, or choose from 10 built-in demo prompts.</p>
+            </div>
+            <div class="step-item">
+              <span class="step-num">02</span>
+              <h3>Choose a Voice</h3>
+              <p>Shape the script into a casual podcast, rapid exam brief, or calm narration.</p>
+            </div>
+            <div class="step-item">
+              <span class="step-num">03</span>
+              <h3>Listen Hands-Free</h3>
+              <p>Follow live sentence highlights and control playback on phone or laptop.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Three Voices, Every Moment -->
+        <section class="home-section" aria-labelledby="threeVoicesTitle">
+          <h2 class="section-heading" id="threeVoicesTitle">Three Voices, Every Moment</h2>
+          <div class="voices-grid">
+            <button type="button" class="voice-card glass" data-inspect-mode="podcast">
+              <div class="voice-card-top">
+                <h3>Podcast Host</h3>
+                <span class="voice-pace">1.0x Pace</span>
+              </div>
+              <p>Warm, conversational delivery that turns dense jargon into smooth everyday speech.</p>
+              <span class="voice-cue">Inside the prompt &rarr;</span>
+            </button>
+
+            <button type="button" class="voice-card glass" data-inspect-mode="revision">
+              <div class="voice-card-top">
+                <h3>Exam Revision</h3>
+                <span class="voice-pace">1.05x Pace</span>
+              </div>
+              <p>Sharp, high-retention study briefs built around core concepts and crisp takeaways.</p>
+              <span class="voice-cue">Inside the prompt &rarr;</span>
+            </button>
+
+            <button type="button" class="voice-card glass" data-inspect-mode="storyteller">
+              <div class="voice-card-top">
+                <h3>Storyteller</h3>
+                <span class="voice-pace">0.95x Pace</span>
+              </div>
+              <p>Unhurried audiobook rhythm that softens robotic phrasing for effortless listening.</p>
+              <span class="voice-cue">Inside the prompt &rarr;</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 3. Built for Focus -->
+        <section class="home-section" aria-labelledby="builtForFocusTitle">
+          <h2 class="section-heading" id="builtForFocusTitle">Built for Focus</h2>
+          <div class="focus-grid glass">
+            <div class="focus-item">
+              <h3>Local-First Privacy</h3>
+              <p>Your Gemini API key stays strictly in your browser's local storage—no accounts or servers.</p>
+            </div>
+            <div class="focus-item">
+              <h3>Works Offline in Demo Mode</h3>
+              <p>Test 10 curated prompts across all three voice styles instantly without an API key.</p>
+            </div>
+            <div class="focus-item">
+              <h3>Natural Spoken Rhythm</h3>
+              <p>Every prompt strips markdown symbols and bullets so the voice never reads raw code.</p>
+            </div>
+            <div class="focus-item">
+              <h3>Mobile &amp; Desktop Ready</h3>
+              <p>Adaptive studio layout on laptops and thumb-friendly controls built for mobile browsers.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Footer -->
+        <footer class="app-footer">
+          <span class="footer-brand">Aloud</span>
+          <span class="footer-note">Privacy-first &middot; Runs locally in your browser</span>
+          <a class="footer-link" href="https://github.com/ayuVcoder" target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
+        </footer>
+      </div>
     </section>
 
-    <!-- STEP 2: LISTEN VIEW -->
+    <!-- STEP 2: LISTEN VIEW (2-Column Studio on Desktop, Stacked on Mobile) -->
     <section id="listenView" class="view" hidden>
       <div class="listen-top">
         <button type="button" class="ghost-btn" id="backToEditBtn">
           Edit Text
         </button>
-        <span class="active-mode-badge" id="activeModeBadge">Podcast Host</span>
-        <button type="button" class="ghost-btn" id="copyScriptBtn">
-          Copy Script
-        </button>
-      </div>
 
-      <!-- Glowing Voice Orb Centerpiece -->
-      <div class="orb-stage">
-        <div class="voice-orb" id="voiceOrb" aria-hidden="true">
-          <div class="orb-ring ring-1"></div>
-          <div class="orb-ring ring-2"></div>
-          <div class="orb-core"></div>
-        </div>
-        <p class="playback-status" id="playbackStatus">Ready to listen</p>
-      </div>
-
-      <!-- Editorial Script Output -->
-      <article class="script-card glass">
-        <p id="scriptOutput" class="script-text"></p>
-        <p id="demoNotice" class="demo-notice" hidden>
-          Demo Mode active — add a free Gemini API key in Settings for live AI rewriting on custom text.
-        </p>
-      </article>
-
-      <!-- Floating Bottom Audio Dock -->
-      <div class="audio-dock glass" role="region" aria-label="Audio controls">
-        <div class="dock-main-controls">
-          <button type="button" class="dock-btn play-btn" id="playPauseBtn" aria-label="Play or Pause">
-            Play
+        <div class="listen-top-actions">
+          <button type="button" class="ghost-btn" id="copyScriptBtn">
+            Copy Script
           </button>
-          <button type="button" class="dock-btn" id="stopBtn" aria-label="Stop">
-            Stop
+          <button type="button" class="ghost-btn icon-pill-btn" id="downloadScriptBtn" aria-label="Download script as text file" title="Download .txt">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>.txt</span>
           </button>
         </div>
+      </div>
 
-        <div class="dock-secondary-controls">
-          <select id="voiceSelect" class="voice-select" aria-label="Select voice">
-            <option value="">Default Voice</option>
-          </select>
+      <div class="listen-grid">
+        <!-- Left Column: Mode Switcher, Orb, Progress & Dock -->
+        <div class="listen-stage">
+          <div class="listen-mode-switcher glass" id="listenModeSwitcher" role="tablist" aria-label="Switch voice style">
+            <button type="button" class="listen-mode-btn active" data-mode="podcast">Podcast</button>
+            <button type="button" class="listen-mode-btn" data-mode="revision">Revision</button>
+            <button type="button" class="listen-mode-btn" data-mode="storyteller">Storyteller</button>
+          </div>
+
+          <div class="orb-stage">
+            <div class="voice-orb" id="voiceOrb" aria-hidden="true">
+              <div class="orb-ring ring-1"></div>
+              <div class="orb-ring ring-2"></div>
+              <div class="orb-core"></div>
+            </div>
+            <p class="playback-status" id="playbackStatus">Ready to listen</p>
+          </div>
+
+          <!-- Slim Progress Bar + Listen Time -->
+          <div class="progress-wrap">
+            <div class="progress-track">
+              <div class="progress-fill" id="progressBarFill"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="timeElapsed">0s</span>
+              <span id="sentenceCounter">0 / 0</span>
+              <span id="timeTotal">0s</span>
+            </div>
+          </div>
+
+          <!-- Audio Controls Dock -->
+          <div class="audio-dock glass" role="region" aria-label="Audio controls">
+            <div class="dock-main-controls">
+              <button type="button" class="dock-btn dock-icon-btn" id="prevChunkBtn" aria-label="Previous sentence" title="Previous sentence (Left arrow)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <button type="button" class="dock-btn play-btn" id="playPauseBtn" aria-label="Play or Pause">
+                Play
+              </button>
+              <button type="button" class="dock-btn dock-icon-btn" id="nextChunkBtn" aria-label="Next sentence" title="Next sentence (Right arrow)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+              <button type="button" class="dock-btn" id="stopBtn" aria-label="Stop">
+                Stop
+              </button>
+            </div>
+
+            <div class="dock-secondary-controls">
+              <select id="voiceSelect" class="voice-select" aria-label="Select voice">
+                <option value="">Default Voice</option>
+              </select>
+            </div>
+          </div>
         </div>
+
+        <!-- Right Column: Live Highlighted Editorial Script -->
+        <article class="script-card glass">
+          <div id="scriptOutput" class="script-text" aria-live="polite"></div>
+          <p id="demoNotice" class="demo-notice" hidden>
+            Demo Mode active — add a free Gemini API key in Settings for live AI rewriting on custom text.
+          </p>
+        </article>
       </div>
     </section>
 
   </main>
 
-  <!-- MODAL 1: PROMPT ARCHITECTURE (For Judges) -->
-  <div class="modal-backdrop" id="promptsModal" hidden>
-    <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="promptsModalTitle">
+  <!-- MODAL 1: INTERACTIVE PROMPT INSPECTOR -->
+  <div class="modal-backdrop" id="promptInspectorModal" hidden>
+    <div class="modal-card inspector-card glass" id="inspectorCard" data-inspect-theme="podcast" role="dialog" aria-modal="true" aria-labelledby="inspectorTitle">
       <div class="modal-header">
-        <h2 id="promptsModalTitle">Prompt Architecture</h2>
-        <button type="button" class="icon-close" data-close="promptsModal" aria-label="Close">&times;</button>
+        <div>
+          <h2 id="inspectorTitle">Podcast Host</h2>
+          <span class="inspector-badge">Prompt Architecture</span>
+        </div>
+        <button type="button" class="icon-close" data-close="promptInspectorModal" aria-label="Close">&times;</button>
       </div>
-      <p class="modal-sub">
-        Every mode enforces speech-first output: plain spoken prose, natural breathing pauses, and zero markdown symbols.
-      </p>
-      <div class="prompt-list" id="promptArchitectureList">
-        <!-- Populated dynamically from script.js so it always stays in sync -->
+
+      <div class="inspector-specs" id="inspectorSpecs"></div>
+
+      <div class="inspector-prompt-box">
+        <span class="inspector-prompt-label">SYSTEM PROMPT</span>
+        <p id="inspectorPromptText"></p>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="primary-btn small-btn" id="tryVoiceBtn">Try Podcast Host</button>
       </div>
     </div>
   </div>
@@ -184,6 +370,7 @@
     </div>
   </div>
 
+  <script src="samples.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
