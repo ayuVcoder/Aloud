@@ -2,6 +2,7 @@
   "name": "aloud-voice-micro-reader",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Voice-first AI micro-reader powered by Gemini AI and the Web Speech API",
   "scripts": {
     "test": "node --test"
