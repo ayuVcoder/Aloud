@@ -538,9 +538,17 @@ function downloadScriptTxt() {
    Live Sentence Glowing Highlight & Auto-Scroll
    ========================================================= */
 function renderScriptChunks(chunks) {
-  els.scriptOutput.innerHTML = chunks
-    .map((chunk, idx) => `<span class="sentence-span" data-index="${idx}">${chunk}</span>`)
-    .join(" ");
+  els.scriptOutput.textContent = "";
+  chunks.forEach((chunk, idx) => {
+    const span = document.createElement("span");
+    span.className = "sentence-span";
+    span.dataset.index = String(idx);
+    span.textContent = chunk;
+    els.scriptOutput.appendChild(span);
+    if (idx < chunks.length - 1) {
+      els.scriptOutput.appendChild(document.createTextNode(" "));
+    }
+  });
 }
 
 function updateHighlightUI(activeIdx, isFinished = false) {
