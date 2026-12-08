@@ -29,7 +29,13 @@ function loadCoreFunctions() {
   return context;
 }
 
-test("1. Sample library contains all 3 categories and 10 complete prompt entries", () => {
+test("1. Required repository, license, and config files exist", () => {
+  for (const file of ["index.html", "style.css", "script.js", "samples.js", "README.md", "LICENSE", "package.json"]) {
+    assert.ok(fs.existsSync(path.join(rootDir, file)), `Missing required file: ${file}`);
+  }
+});
+
+test("2. Sample library contains all 3 categories and 10 complete prompt entries", () => {
   const library = loadSampleLibrary();
   const categories = ["notes", "articles", "passages"];
   let totalItems = 0;
@@ -50,7 +56,7 @@ test("1. Sample library contains all 3 categories and 10 complete prompt entries
   assert.equal(totalItems, 10, "Expected 10 curated demo prompts across all categories");
 });
 
-test("2. Sentence chunking splits prose cleanly into spoken segments", () => {
+test("3. Sentence chunking splits prose cleanly into spoken segments", () => {
   const { splitIntoChunks } = loadCoreFunctions();
   const sample = "First sentence here. Second sentence follows! Is there a third sentence?";
   const chunks = splitIntoChunks(sample);
@@ -61,7 +67,7 @@ test("2. Sentence chunking splits prose cleanly into spoken segments", () => {
   assert.equal(chunks[2], "Is there a third sentence?");
 });
 
-test("3. Voice personas define valid speech rates and plain-text prompt constraints", () => {
+test("4. Voice personas define valid speech rates and plain-text prompt constraints", () => {
   const { MODES } = loadCoreFunctions();
   for (const modeKey of ["podcast", "revision", "storyteller"]) {
     const mode = MODES[modeKey];
@@ -71,9 +77,15 @@ test("3. Voice personas define valid speech rates and plain-text prompt constrai
   }
 });
 
-test("4. Security & accessibility invariants hold across HTML, CSS, and JS", () => {
+test("5. Security invariants hold across HTML and JavaScript", () => {
   assert.doesNotMatch(scriptCode, /AIza[0-9A-Za-z_-]{35}/, "No hardcoded Gemini API keys allowed");
   assert.doesNotMatch(scriptCode, /scriptOutput\.innerHTML\s*=/, "Must not assign user text via innerHTML");
   assert.match(html, /rel="noopener noreferrer"/, "External links must use rel=noopener noreferrer");
+});
+
+test("6. Accessibility and responsive layout invariants hold across HTML and CSS", () => {
+  assert.match(html, /aria-live="polite"/, "Status updates must expose aria-live region");
+  assert.match(html, /role="radiogroup"/, "Voice persona selector must expose radiogroup semantics");
   assert.match(css, /:focus-visible/, "CSS must define a :focus-visible outline for keyboard users");
+  assert.match(css, /@media\s*\(/, "CSS must include responsive media queries");
 });
