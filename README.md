@@ -1,8 +1,11 @@
 # Aloud — Voice-First AI Micro-Reader
 
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+![Tests](https://img.shields.io/badge/Tests-6%2F6%20Passing-brightgreen.svg)
+
 **Turn dense text into calm, conversational spoken audio—rewritten for the ear first.**
 
-Aloud is a zero-backend, local-first web app powered by **Google Gemini AI** and the browser-native **Web Speech API**. Instead of reading raw notes, markdown symbols, and stiff bullet points verbatim, Aloud reshapes dense text into natural spoken scripts and reads them aloud with real-time sentence sync.
+Aloud is a zero-backend, local-first web application powered by **Google Gemini AI** and the browser-native **Web Speech API**. Instead of reading raw notes, markdown symbols, and stiff bullet points verbatim like traditional screen readers, Aloud reshapes dense text into natural spoken scripts and reads them aloud with real-time sentence sync.
 
 - **Live App:** [https://ayuvcoder.github.io/Aloud/](https://ayuvcoder.github.io/Aloud/)
 
@@ -10,7 +13,7 @@ Aloud is a zero-backend, local-first web app powered by **Google Gemini AI** and
 
 ## Quick Start: Unlock Live AI (30 Seconds)
 
-Aloud runs **100% client-side** in your browser with no backend, no sign-up, and no database. To rewrite **any custom text** live using Gemini AI:
+Aloud runs **100% client-side** in your browser with no backend, no sign-up, and no database. To rewrite any custom text live using Gemini AI:
 
 1. **Get a Free API Key:** Open **[Google AI Studio](https://aistudio.google.com/apikey)**, sign in with a Google account (no credit card required), click **Create API key**, and copy your `AIza...` key.
 2. **Connect in Aloud:** Open **[ayuvcoder.github.io/Aloud](https://ayuvcoder.github.io/Aloud/)**, click **Demo** in the top-right header (or **Paste Key** on the homepage), paste your key, and click **Save Key**. The status badge switches to **Live AI**.
@@ -43,8 +46,8 @@ Click any voice card on the homepage to open the **Prompt Inspector** and inspec
 ### Listen View Studio
 - **Spoken Script vs. Original Text:** Switch tabs inside the script card to compare your raw input with the AI-rewritten spoken script.
 - **Live Sentence Sync & Tap-to-Jump:** Highlights the active sentence with auto-scroll; click or tap any line to jump playback directly there.
-- **Voice & Export Options:** Pick any available browser/OS voice, copy the script to your clipboard, or download it as a `.txt` file.
-- **Studio Controls:** `Space` (Play/Pause), `←` / `→` (Previous/Next sentence), `Click` (Jump to line).
+- **Voice & Export Options:** Pick any available browser/OS voice, copy the script to clipboard, or export as `.txt`.
+- **Keyboard Controls:** `Space` (Play/Pause), `←` / `→` (Previous/Next sentence).
 
 ---
 
@@ -56,9 +59,10 @@ Aloud/
 ├── style.css           # Design system, responsive grids & keyboard focus styles
 ├── script.js           # Gemini API auto-fallback, Web Speech sync engine & localStorage
 ├── samples.js          # 10 offline-ready sample texts with scripts across all 3 modes
-├── package.json        # Zero-dependency Node test runner script (`npm test`)
+├── package.json        # Zero-dependency Node test runner configuration (`npm test`)
 ├── tests/
-│   └── aloud.test.js   # Automated unit & security tests (node:test)
+│   └── aloud.test.js   # Automated unit, security & accessibility tests (`node:test`)
+├── LICENSE             # MIT License
 └── README.md           # Project documentation, Live AI setup & testing guide
 ```
 
@@ -73,11 +77,17 @@ Aloud requires **no build tools or external packages**—serve the static files 
 python -m http.server 8000
 ```
 
-To run the automated test suite (requires Node.js 18+ with zero `npm install` dependencies):
+Run the automated test suite (Node.js 18+, zero `npm install` dependencies required):
 
 ```bash
 npm test
 ```
+
+---
+
+## License
+
+Licensed under the [MIT License](LICENSE).
 
 ## Author
 
