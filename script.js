@@ -72,12 +72,7 @@ const els = {
   backToEditBtn: document.getElementById("backToEditBtn"),
   copyScriptBtn: document.getElementById("copyScriptBtn"),
   downloadScriptBtn: document.getElementById("downloadScriptBtn"),
-  listenModeBtns: document.querySelectorAll(".listen-mode-btn"),
   playbackStatus: document.getElementById("playbackStatus"),
-  progressBarFill: document.getElementById("progressBarFill"),
-  timeElapsed: document.getElementById("timeElapsed"),
-  sentenceCounter: document.getElementById("sentenceCounter"),
-  timeTotal: document.getElementById("timeTotal"),
   prevChunkBtn: document.getElementById("prevChunkBtn"),
   playPauseBtn: document.getElementById("playPauseBtn"),
   nextChunkBtn: document.getElementById("nextChunkBtn"),
@@ -93,6 +88,9 @@ const els = {
   apiStatusDot: document.getElementById("apiStatusDot"),
   apiStatusLabel: document.getElementById("apiStatusLabel")
 };
+
+const COPY_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+const CHECK_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
 
 /* =========================================================
    Initialization & Mode Sync
@@ -120,10 +118,6 @@ function setMode(mode) {
     const active = p.dataset.mode === mode;
     p.classList.toggle("active", active);
     p.setAttribute("aria-checked", String(active));
-  });
-
-  els.listenModeBtns.forEach((b) => {
-    b.classList.toggle("active", b.dataset.mode === mode);
   });
 }
 
@@ -250,36 +244,30 @@ function bindEvents() {
   els.tryVoiceBtn.addEventListener("click", () => {
     setMode(state.inspectedMode);
     els.promptInspectorModal.hidden = true;
-    els.composerShell.scrollIntoView({ behavior: "smooth", block: "start" });
+    els.composerShell.scrollIntoView({ behavior: "smooth", block: "center" });
   });
 
   els.generateBtn.addEventListener("click", handleGenerate);
 
   els.backToEditBtn.addEventListener("click", () => {
     stopSpeech();
+    els.body.classList.remove("is-listening-view");
     els.listenView.hidden = true;
     els.composeView.hidden = false;
-  });
-
-  els.listenModeBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const nextMode = btn.dataset.mode;
-      if (nextMode === state.mode) return;
-      stopSpeech();
-      setMode(nextMode);
-      handleGenerate();
-    });
   });
 
   els.copyScriptBtn.addEventListener("click", async () => {
     if (!state.currentScript) return;
     try {
       await navigator.clipboard.writeText(state.currentScript);
-      els.copyScriptBtn.textContent = "Copied!";
-      setTimeout(() => (els.copyScriptBtn.textContent = "Copy Script"), 1600);
+      els.copyScriptBtn.innerHTML = CHECK_ICON_SVG;
+      els.copyScriptBtn.title = "Copied!";
+      setTimeout(() => {
+        els.copyScriptBtn.innerHTML = COPY_ICON_SVG;
+        els.copyScriptBtn.title = "Copy script";
+      }, 1600);
     } catch {
-      els.copyScriptBtn.textContent = "Copy failed";
-      setTimeout(() => (els.copyScriptBtn.textContent = "Copy Script"), 1600);
+      els.copyScriptBtn.title = "Copy failed";
     }
   });
 
@@ -375,6 +363,7 @@ function updateWordCount() {
   if (els.clearTextBtn) els.clearTextBtn.disabled = !trimmed;
 }
 
+
 /* =========================================================
    AI Generation + Instant Demo Mode Fallback
    ========================================================= */
@@ -387,9 +376,6 @@ async function handleGenerate() {
 
   closeSampleMenu();
   setLoading(true);
-  if (!els.listenView.hidden) {
-    els.playbackStatus.textContent = "Shaping voice...";
-  }
 
   let script = "";
   let noticeMsg = "";
@@ -499,6 +485,7 @@ function openListenView(script, noticeMsg) {
     els.demoNotice.hidden = true;
   }
 
+  els.body.classList.add("is-listening-view");
   els.composeView.hidden = true;
   els.listenView.hidden = false;
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -520,7 +507,7 @@ function downloadScriptTxt() {
 }
 
 /* =========================================================
-   Live Sentence Highlighting, Auto-Scroll & Progress Bar
+   Live Sentence Glowing Highlight & Auto-Scroll
    ========================================================= */
 function renderScriptChunks(chunks) {
   els.scriptOutput.innerHTML = chunks
@@ -528,37 +515,7 @@ function renderScriptChunks(chunks) {
     .join(" ");
 }
 
-function formatSeconds(sec) {
-  const s = Math.max(0, Math.round(sec));
-  if (s < 60) return `${s}s`;
-  const m = Math.floor(s / 60);
-  const rem = s % 60;
-  return `${m}m ${rem < 10 ? "0" : ""}${rem}s`;
-}
-
-function countWords(str) {
-  return str.trim() ? str.trim().split(/\s+/).length : 0;
-}
-
-function updateProgressUI(activeIdx, isFinished = false) {
-  const total = state.chunks.length;
-  const wps = 2.6 * (MODES[state.mode]?.rate || 1.0);
-  const totalWords = state.chunks.reduce((sum, c) => sum + countWords(c), 0);
-  const totalSec = totalWords / wps;
-
-  let elapsedWords = 0;
-  const limit = isFinished ? total : Math.min(activeIdx, total);
-  for (let i = 0; i < limit; i++) {
-    elapsedWords += countWords(state.chunks[i]);
-  }
-  const elapsedSec = isFinished ? totalSec : elapsedWords / wps;
-  const pct = total ? (isFinished ? 100 : (activeIdx / total) * 100) : 0;
-
-  els.progressBarFill.style.width = `${pct}%`;
-  els.timeElapsed.textContent = formatSeconds(elapsedSec);
-  els.timeTotal.textContent = formatSeconds(totalSec);
-  els.sentenceCounter.textContent = `${isFinished ? total : Math.min(activeIdx + 1, total)} / ${total}`;
-
+function updateHighlightUI(activeIdx, isFinished = false) {
   const spans = els.scriptOutput.querySelectorAll(".sentence-span");
   const hasHighlight = !isFinished && (state.isSpeaking || state.isPaused);
   els.scriptOutput.classList.toggle("is-tracking", hasHighlight);
@@ -622,7 +579,7 @@ function speakCurrentChunk() {
     state.chunkIndex = 0;
     state.charOffset = 0;
     updatePlaybackUI("Finished listening", "Replay", false);
-    updateProgressUI(state.chunks.length, true);
+    updateHighlightUI(state.chunks.length, true);
     return;
   }
 
@@ -631,7 +588,7 @@ function speakCurrentChunk() {
   state.isSpeaking = true;
   state.isPaused = false;
   updatePlaybackUI("Speaking...", "Pause", true);
-  updateProgressUI(state.chunkIndex, false);
+  updateHighlightUI(state.chunkIndex, false);
 
   window.speechSynthesis.cancel();
 
@@ -716,7 +673,7 @@ function togglePlayPause() {
     state.sessionId += 1;
     window.speechSynthesis.cancel();
     updatePlaybackUI("Paused", "Resume", false);
-    updateProgressUI(state.chunkIndex, false);
+    updateHighlightUI(state.chunkIndex, false);
     return;
   }
 
@@ -732,7 +689,7 @@ function stopSpeech() {
   state.chunkIndex = 0;
   state.charOffset = 0;
   updatePlaybackUI("Ready to listen", "Play", false);
-  updateProgressUI(0, false);
+  updateHighlightUI(0, false);
 }
 
 function updatePlaybackUI(statusText, btnText, speakingAnimation) {
@@ -742,3 +699,84 @@ function updatePlaybackUI(statusText, btnText, speakingAnimation) {
 }
 
 init();
+
+/* =========================================================
+   Before & After Mobile Toggle
+   ========================================================= */
+(function initBeforeAfterToggle() {
+  const baTabs = document.querySelectorAll(".ba-tab");
+  const baPanels = document.querySelectorAll("[data-ba-panel]");
+  baTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.dataset.ba;
+      baTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      baPanels.forEach((panel) => {
+        panel.classList.toggle("active-ba", panel.dataset.baPanel === target);
+      });
+    });
+  });
+})();
+
+/* =========================================================
+   Scroll-Aware Sticky Header
+   ========================================================= */
+(function initStickyHeader() {
+  const header = document.querySelector(".app-header");
+  if (!header) return;
+
+  const onScroll = () => {
+    header.classList.toggle("is-scrolled", window.scrollY > 12);
+  };
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+})();
+
+
+/* =========================================================
+   Desktop Header Scroll-Spy (Active Section Highlight)
+   ========================================================= */
+(function initHeaderScrollSpy() {
+  const navLinks = Array.from(document.querySelectorAll(".header-links a[href^='#']"));
+  if (!navLinks.length) return;
+
+  const sections = navLinks
+    .map((link) => {
+      const id = link.getAttribute("href").slice(1);
+      const el = document.getElementById(id);
+      return el ? { link, el } : null;
+    })
+    .filter(Boolean);
+
+  const updateActiveLink = () => {
+    if (document.body.classList.contains("is-listening-view")) return;
+
+    const scrollPos = window.scrollY + 150;
+    const atBottom =
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+
+    let current = null;
+
+    if (atBottom && sections.length) {
+      current = sections[sections.length - 1];
+    } else {
+      for (const item of sections) {
+        if (scrollPos >= item.el.offsetTop) {
+          current = item;
+        }
+      }
+    }
+
+    navLinks.forEach((link) => {
+      link.classList.toggle("active", Boolean(current && current.link === link));
+    });
+  };
+
+  window.addEventListener("scroll", updateActiveLink, { passive: true });
+  window.addEventListener("resize", updateActiveLink, { passive: true });
+  updateActiveLink();
+})();

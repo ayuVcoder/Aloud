@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aloud — Voice-First Micro-Reader</title>
-  <!-- Editorial Serif + Clean Sans-Serif Fonts -->
+  <!-- Clean Modern Sans-Serif Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body data-mode="podcast">
@@ -16,26 +16,37 @@
   <div class="ambient-bg" aria-hidden="true">
     <div class="glow glow-1"></div>
     <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
   </div>
 
-  <!-- Top Header -->
+  <!-- Sticky Top Header -->
   <header class="app-header">
-    <div class="brand" id="brandLogo" aria-label="Aloud">
-      <span class="brand-text">A</span>
-      <span class="soundwave-l" aria-hidden="true">
-        <span class="bar b1"></span>
-        <span class="bar b2"></span>
-        <span class="bar b3"></span>
-      </span>
-      <span class="brand-text">oud</span>
-    </div>
+    <div class="header-inner">
+      <a href="#" class="brand" id="brandLogo" aria-label="Aloud">
+        <span class="soundwave-icon" aria-hidden="true">
+          <span class="bar b1"></span>
+          <span class="bar b2"></span>
+          <span class="bar b3"></span>
+          <span class="bar b4"></span>
+        </span>
+        <span class="brand-text">Aloud</span>
+      </a>
 
-    <nav class="header-actions">
-      <button type="button" class="ghost-btn status-btn" id="openSettingsBtn">
-        <span class="status-dot" id="apiStatusDot"></span>
-        <span id="apiStatusLabel">Demo</span>
-      </button>
-    </nav>
+      <nav class="header-links" aria-label="Page sections">
+        <a href="#whyAloud">Why Aloud</a>
+        <a href="#howItWorks">How It Works</a>
+        <a href="#threeVoices">Voices</a>
+        <a href="#underTheHood">Under the Hood</a>
+        <a href="#quickFaq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="ghost-btn status-btn" id="openSettingsBtn">
+          <span class="status-dot" id="apiStatusDot"></span>
+          <span id="apiStatusLabel">Demo</span>
+        </button>
+      </div>
+    </div>
   </header>
 
   <!-- Main Fluid Container -->
@@ -43,105 +54,158 @@
 
     <!-- STEP 1: COMPOSE VIEW -->
     <section id="composeView" class="view active-view">
-      <div class="composer-shell">
-        <div class="hero-copy">
+
+      <!-- 2-Column Desktop Hero / Compact Mobile Stack -->
+      <div class="hero-split">
+        <div class="hero-left">
+          <span class="hero-eyebrow">Voice-First AI Micro-Reader</span>
           <h1>Turn dense text into calm, spoken audio.</h1>
-          <p>Paste your notes or an article, pick a voice style, and listen.</p>
-        </div>
+          <p class="hero-sub">
+            Paste lecture notes, articles, or passages and listen in natural conversational speech. Powered by Gemini AI and the Web Speech API.
+          </p>
 
-        <!-- Borderless Glass Input -->
-        <div class="compose-card glass">
-          <textarea
-            id="inputText"
-            rows="7"
-            placeholder="Paste college notes, a long article, or any passage here..."
-            aria-label="Text to convert to spoken script"
-          ></textarea>
-
-          <div class="compose-footer">
-            <div class="compose-tools">
-              <div class="sample-menu-wrap">
-                <button
-                  type="button"
-                  class="tool-icon-btn"
-                  id="sampleMenuBtn"
-                  aria-label="Sample prompts"
-                  aria-haspopup="true"
-                  aria-expanded="false"
-                  title="Sample prompts"
-                >
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 20h9"></path>
-                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                  </svg>
-                </button>
-
-                <!-- Desktop Popover / Mobile Bottom Sheet -->
-                <div class="sample-menu-backdrop" id="sampleMenuBackdrop" hidden></div>
-                <div class="sample-menu glass" id="sampleMenu" role="dialog" aria-label="Sample prompts" hidden>
-                  <div class="sample-menu-tabs" role="tablist" aria-label="Prompt categories">
-                    <button type="button" class="sample-tab active" role="tab" aria-selected="true" data-category="notes">
-                      College Notes
-                    </button>
-                    <button type="button" class="sample-tab" role="tab" aria-selected="false" data-category="articles">
-                      Tech Articles
-                    </button>
-                    <button type="button" class="sample-tab" role="tab" aria-selected="false" data-category="passages">
-                      Short Passages
-                    </button>
-                  </div>
-                  <div class="sample-menu-list" id="sampleMenuList"></div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                class="tool-icon-btn"
-                id="clearTextBtn"
-                aria-label="Clear text"
-                title="Clear text"
-                disabled
-              >
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="3 6 5 6 21 6"></polyline>
-                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                  <path d="M10 11v6"></path>
-                  <path d="M14 11v6"></path>
-                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-                </svg>
-              </button>
+          <!-- Compact Trust Badges (Desktop) -->
+          <div class="hero-badges">
+            <div class="hero-badge-item">
+              <strong>10+ Prompts</strong>
+              <span>Offline Demo Ready</span>
             </div>
-
-            <span class="word-count" id="wordCount">0 words</span>
+            <div class="hero-badge-item">
+              <strong>Local-First</strong>
+              <span>Zero Backend Privacy</span>
+            </div>
+            <div class="hero-badge-item">
+              <strong>Hands-Free</strong>
+              <span>Live Sentence Sync</span>
+            </div>
           </div>
         </div>
 
-        <!-- 3-Mode Sliding Pill -->
-        <div class="mode-selector glass" role="radiogroup" aria-label="Reading mode">
-          <button type="button" class="mode-pill active" data-mode="podcast" aria-checked="true">
-            Podcast Host
-          </button>
-          <button type="button" class="mode-pill" data-mode="revision" aria-checked="false">
-            Exam Revision
-          </button>
-          <button type="button" class="mode-pill" data-mode="storyteller" aria-checked="false">
-            Storyteller
-          </button>
-        </div>
+        <!-- Seamless Obsidian Composer -->
+        <div class="hero-right">
+          <div class="composer-shell">
+            <div class="compose-card glass">
+              <textarea
+                id="inputText"
+                rows="6"
+                placeholder="Paste college notes, a long article, or any passage here..."
+                aria-label="Text to convert to spoken script"
+              ></textarea>
 
-        <!-- Primary Action -->
-        <button type="button" class="primary-btn" id="generateBtn">
-          <span class="btn-label">Generate &amp; Listen</span>
-          <span class="btn-loader" aria-hidden="true"></span>
-        </button>
+              <div class="compose-footer">
+                <div class="compose-tools">
+                  <div class="sample-menu-wrap">
+                    <button
+                      type="button"
+                      class="tool-icon-btn"
+                      id="sampleMenuBtn"
+                      aria-label="Sample prompts"
+                      aria-haspopup="true"
+                      aria-expanded="false"
+                      title="Sample prompts"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                      </svg>
+                    </button>
+
+                    <!-- Desktop Popover / Mobile Bottom Sheet -->
+                    <div class="sample-menu-backdrop" id="sampleMenuBackdrop" hidden></div>
+                    <div class="sample-menu glass" id="sampleMenu" role="dialog" aria-label="Sample prompts" hidden>
+                      <div class="sample-menu-tabs" role="tablist" aria-label="Prompt categories">
+                        <button type="button" class="sample-tab active" role="tab" aria-selected="true" data-category="notes">
+                          College Notes
+                        </button>
+                        <button type="button" class="sample-tab" role="tab" aria-selected="false" data-category="articles">
+                          Tech Articles
+                        </button>
+                        <button type="button" class="sample-tab" role="tab" aria-selected="false" data-category="passages">
+                          Short Passages
+                        </button>
+                      </div>
+                      <div class="sample-menu-list" id="sampleMenuList"></div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="tool-icon-btn"
+                    id="clearTextBtn"
+                    aria-label="Clear text"
+                    title="Clear text"
+                    disabled
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                      <path d="M10 11v6"></path>
+                      <path d="M14 11v6"></path>
+                      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                    </svg>
+                  </button>
+                </div>
+
+                <span class="word-count" id="wordCount">0 words</span>
+              </div>
+            </div>
+
+            <!-- 3-Mode Sliding Pill -->
+            <div class="mode-selector glass" role="radiogroup" aria-label="Reading mode">
+              <button type="button" class="mode-pill active" data-mode="podcast" aria-checked="true">
+                Podcast Host
+              </button>
+              <button type="button" class="mode-pill" data-mode="revision" aria-checked="false">
+                Exam Revision
+              </button>
+              <button type="button" class="mode-pill" data-mode="storyteller" aria-checked="false">
+                Storyteller
+              </button>
+            </div>
+
+            <!-- Primary Action -->
+            <button type="button" class="primary-btn" id="generateBtn">
+              <span class="btn-label">Generate &amp; Listen</span>
+              <span class="btn-loader" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- HOMEPAGE SHOWCASE SECTIONS -->
       <div class="home-showcase">
 
-        <!-- 1. How It Works -->
-        <section class="home-section" aria-labelledby="howItWorksTitle">
-          <h2 class="section-heading" id="howItWorksTitle">How It Works</h2>
+        <!-- 1. Why Aloud Exists (Hackathon Problem Statement) -->
+        <section class="home-section" id="whyAloud" aria-labelledby="whyAloudTitle">
+          <div class="section-header">
+            <span class="section-kicker">The Global Problem</span>
+            <h2 class="section-heading" id="whyAloudTitle">Why Aloud Exists</h2>
+          </div>
+          <div class="problem-grid">
+            <div class="problem-card glass">
+              <span class="problem-tag">01 &middot; The Problem</span>
+              <h3>Screen Fatigue &amp; Dense Text</h3>
+              <p>Students and professionals spend hours staring at walls of lecture notes, docs, and articles—leading to eye strain and cognitive burnout.</p>
+            </div>
+            <div class="problem-card glass">
+              <span class="problem-tag">02 &middot; The Gap</span>
+              <h3>Robotic Text-to-Speech</h3>
+              <p>Standard screen readers read raw text verbatim, stumbling over markdown symbols, bullet lists, and stiff phrasing written for eyes, not ears.</p>
+            </div>
+            <div class="problem-card glass problem-card-accent">
+              <span class="problem-tag">03 &middot; The Aloud Fix</span>
+              <h3>Rewritten for the Ear First</h3>
+              <p>Aloud uses engineered AI prompts to transform dense text into clean, conversational spoken scripts before a single word is read aloud.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. How It Works -->
+        <section class="home-section" id="howItWorks" aria-labelledby="howItWorksTitle">
+          <div class="section-header">
+            <span class="section-kicker">Workflow</span>
+            <h2 class="section-heading" id="howItWorksTitle">How It Works</h2>
+          </div>
           <div class="steps-strip glass">
             <div class="step-item">
               <span class="step-num">01</span>
@@ -160,10 +224,43 @@
             </div>
           </div>
         </section>
+        
+                <!-- 3. Before & After Comparison -->
+        <section class="home-section" id="beforeAfter" aria-labelledby="beforeAfterTitle">
+          <div class="section-header section-header-row">
+            <div>
+              <span class="section-kicker">The Difference</span>
+              <h2 class="section-heading" id="beforeAfterTitle">Raw Notes vs. Spoken Script</h2>
+            </div>
+            <!-- Mobile Toggle -->
+            <div class="ba-toggle glass" role="tablist" aria-label="Compare raw and rewritten text">
+              <button type="button" class="ba-tab active" data-ba="raw" aria-selected="true">Raw Notes</button>
+              <button type="button" class="ba-tab" data-ba="spoken" aria-selected="false">Aloud Script</button>
+            </div>
+          </div>
 
-        <!-- 2. Three Voices, Every Moment -->
-        <section class="home-section" aria-labelledby="threeVoicesTitle">
-          <h2 class="section-heading" id="threeVoicesTitle">Three Voices, Every Moment</h2>
+          <div class="ba-grid">
+            <div class="ba-card glass ba-raw active-ba" data-ba-panel="raw">
+              <span class="ba-label">RAW INPUT (WRITTEN FOR EYES)</span>
+              <p>
+                "DNS (Domain Name System) maps human-readable FQDNs -> IPv4/IPv6 addresses. Lookup flow: 1) Browser cache 2) OS resolver 3) Recursive ISP resolver -> Root -> TLD (.com) -> Authoritative NS."
+              </p>
+            </div>
+            <div class="ba-card glass ba-spoken" data-ba-panel="spoken">
+              <span class="ba-label">ALOUD PODCAST SCRIPT (WRITTEN FOR EARS)</span>
+              <p>
+                "Ever wondered how your browser knows where to go when you type a web address? That is the Domain Name System at work—acting like the internet's phonebook. First, your browser checks its own memory. If it draws a blank, a resolver traces the address step by step until the right server answers."
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Three Voices, Every Moment -->
+        <section class="home-section" id="threeVoices" aria-labelledby="threeVoicesTitle">
+          <div class="section-header">
+            <span class="section-kicker">Prompt Engineering</span>
+            <h2 class="section-heading" id="threeVoicesTitle">Three Voices, Every Moment</h2>
+          </div>
           <div class="voices-grid">
             <button type="button" class="voice-card glass" data-inspect-mode="podcast">
               <div class="voice-card-top">
@@ -194,34 +291,80 @@
           </div>
         </section>
 
-        <!-- 3. Built for Focus -->
-        <section class="home-section" aria-labelledby="builtForFocusTitle">
-          <h2 class="section-heading" id="builtForFocusTitle">Built for Focus</h2>
-          <div class="focus-grid glass">
-            <div class="focus-item">
-              <h3>Local-First Privacy</h3>
-              <p>Your Gemini API key stays strictly in your browser's local storage—no accounts or servers.</p>
+        <!-- 5. Under the Hood (Merged Architecture + Built for Focus) -->
+        <section class="home-section" id="underTheHood" aria-labelledby="underTheHoodTitle">
+          <div class="section-header">
+            <span class="section-kicker">Architecture</span>
+            <h2 class="section-heading" id="underTheHoodTitle">Under the Hood</h2>
+          </div>
+          <div class="hood-grid glass">
+            <div class="hood-item">
+              <span class="hood-tag">API Resilience</span>
+              <h3>Smart Gemini Auto-Fallback</h3>
+              <p>Dynamically discovers text-compatible Gemini models and automatically cycles to a backup if a 429 rate limit or 503 overload occurs.</p>
             </div>
-            <div class="focus-item">
-              <h3>Works Offline in Demo Mode</h3>
-              <p>Test 10 curated prompts across all three voice styles instantly without an API key.</p>
+            <div class="hood-item">
+              <span class="hood-tag">Audio Engine</span>
+              <h3>Hybrid Word + Sentence Sync</h3>
+              <p>Solves mobile Web Speech API pause bugs by tracking sentence chunks and word-boundary offsets—enabling live highlighting and tap-to-jump.</p>
             </div>
-            <div class="focus-item">
-              <h3>Natural Spoken Rhythm</h3>
-              <p>Every prompt strips markdown symbols and bullets so the voice never reads raw code.</p>
+            <div class="hood-item">
+              <span class="hood-tag">Privacy</span>
+              <h3>Zero-Backend, Local-First</h3>
+              <p>Runs 100% client-side in your browser. Your Gemini API key stays strictly in localStorage with zero accounts, databases, or tracking.</p>
             </div>
-            <div class="focus-item">
-              <h3>Mobile &amp; Desktop Ready</h3>
-              <p>Adaptive studio layout on laptops and thumb-friendly controls built for mobile browsers.</p>
+            <div class="hood-item">
+              <span class="hood-tag">Accessibility</span>
+              <h3>Offline Demo &amp; Clean Rhythm</h3>
+              <p>Ships with 10 curated prompts across all three modes for instant offline testing, stripping markdown so the voice never reads raw symbols.</p>
             </div>
           </div>
         </section>
 
-        <!-- 4. Footer -->
+        <!-- 6. Studio Shortcuts Strip -->
+        <section class="home-section" aria-labelledby="shortcutsTitle">
+          <div class="shortcuts-bar glass">
+            <span class="shortcuts-title" id="shortcutsTitle">Studio Controls</span>
+            <div class="shortcuts-list">
+              <span class="shortcut-chip"><kbd>Space</kbd> Play / Pause</span>
+              <span class="shortcut-chip"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> Skip Sentence</span>
+              <span class="shortcut-chip"><kbd>Click</kbd> Tap Line to Jump</span>
+              <span class="shortcut-chip"><kbd>.txt</kbd> Export Script</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Quick FAQ (Collapsible Accordion) -->
+        <section class="home-section" id="quickFaq" aria-labelledby="faqTitle">
+          <div class="section-header">
+            <span class="section-kicker">Questions</span>
+            <h2 class="section-heading" id="faqTitle">Quick FAQ</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item glass">
+              <summary>Do I need a Gemini API key to try Aloud?</summary>
+              <p>No. Aloud works immediately in Demo Mode with 10 built-in prompts across College Notes, Tech Articles, and Short Passages. Add a free Gemini API key in Settings whenever you want live AI rewriting on custom text.</p>
+            </details>
+            <details class="faq-item glass">
+              <summary>Is my API key safe?</summary>
+              <p>Yes. Aloud has no backend server. Your key is stored only in your browser's localStorage and sent directly to Google's Gemini API from your device.</p>
+            </details>
+            <details class="faq-item glass">
+              <summary>Why does Aloud rewrite my text instead of reading it word-for-word?</summary>
+              <p>Written text is full of abbreviations, bullet points, and stiff clauses that sound robotic when read aloud. Rewriting it into natural spoken cadence makes long notes much easier to absorb by ear.</p>
+            </details>
+            <details class="faq-item glass">
+              <summary>Which browsers offer the best voices?</summary>
+              <p>Chrome, Edge, and Brave provide the widest selection of natural Web Speech API voices on both Android and Windows laptops.</p>
+            </details>
+          </div>
+        </section>
+
+        <!-- 8. Footer -->
         <footer class="app-footer">
           <span class="footer-brand">Aloud</span>
           <span class="footer-note">Privacy-first &middot; Runs locally in your browser</span>
-          <a class="footer-link" href="https://github.com/ayuVcoder" target="_blank" rel="noopener noreferrer">
+          <a class="footer-link" href="https://github.com/ayuVcoder/Aloud" target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
         </footer>
@@ -231,34 +374,33 @@
     <!-- STEP 2: LISTEN VIEW (2-Column Studio on Desktop, Stacked on Mobile) -->
     <section id="listenView" class="view" hidden>
       <div class="listen-top">
-        <button type="button" class="ghost-btn" id="backToEditBtn">
-          Edit Text
+        <button type="button" class="ghost-btn icon-only-btn" id="backToEditBtn" aria-label="Back to editor" title="Back to editor">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
         </button>
 
         <div class="listen-top-actions">
-          <button type="button" class="ghost-btn" id="copyScriptBtn">
-            Copy Script
+          <button type="button" class="ghost-btn icon-only-btn" id="copyScriptBtn" aria-label="Copy script" title="Copy script">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
           </button>
-          <button type="button" class="ghost-btn icon-pill-btn" id="downloadScriptBtn" aria-label="Download script as text file" title="Download .txt">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button type="button" class="ghost-btn icon-only-btn" id="downloadScriptBtn" aria-label="Download script" title="Download .txt">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
               <line x1="12" y1="15" x2="12" y2="3"></line>
             </svg>
-            <span>.txt</span>
           </button>
         </div>
       </div>
 
       <div class="listen-grid">
-        <!-- Left Column: Mode Switcher, Orb, Progress & Dock -->
+        <!-- Left Column: Orb & Audio Dock -->
         <div class="listen-stage">
-          <div class="listen-mode-switcher glass" id="listenModeSwitcher" role="tablist" aria-label="Switch voice style">
-            <button type="button" class="listen-mode-btn active" data-mode="podcast">Podcast</button>
-            <button type="button" class="listen-mode-btn" data-mode="revision">Revision</button>
-            <button type="button" class="listen-mode-btn" data-mode="storyteller">Storyteller</button>
-          </div>
-
           <div class="orb-stage">
             <div class="voice-orb" id="voiceOrb" aria-hidden="true">
               <div class="orb-ring ring-1"></div>
@@ -266,18 +408,6 @@
               <div class="orb-core"></div>
             </div>
             <p class="playback-status" id="playbackStatus">Ready to listen</p>
-          </div>
-
-          <!-- Slim Progress Bar + Listen Time -->
-          <div class="progress-wrap">
-            <div class="progress-track">
-              <div class="progress-fill" id="progressBarFill"></div>
-            </div>
-            <div class="progress-meta">
-              <span id="timeElapsed">0s</span>
-              <span id="sentenceCounter">0 / 0</span>
-              <span id="timeTotal">0s</span>
-            </div>
           </div>
 
           <!-- Audio Controls Dock -->
@@ -309,7 +439,7 @@
           </div>
         </div>
 
-        <!-- Right Column: Live Highlighted Editorial Script -->
+        <!-- Right Column: Live Highlighted Script -->
         <article class="script-card glass">
           <div id="scriptOutput" class="script-text" aria-live="polite"></div>
           <p id="demoNotice" class="demo-notice" hidden>
