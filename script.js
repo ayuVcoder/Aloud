@@ -35,6 +35,7 @@ const state = {
   inspectedMode: "podcast",
   activeCategory: "notes",
   activeSample: null,
+  originalText: "",
   currentScript: "",
   chunks: [],
   chunkIndex: 0,
@@ -78,9 +79,12 @@ const els = {
   nextChunkBtn: document.getElementById("nextChunkBtn"),
   stopBtn: document.getElementById("stopBtn"),
   voiceSelect: document.getElementById("voiceSelect"),
+  scriptTabs: document.querySelectorAll(".script-tab"),
   scriptOutput: document.getElementById("scriptOutput"),
+  originalTextOutput: document.getElementById("originalTextOutput"),
   demoNotice: document.getElementById("demoNotice"),
   openSettingsBtn: document.getElementById("openSettingsBtn"),
+  openSettingsInlineBtn: document.getElementById("openSettingsInlineBtn"),
   settingsModal: document.getElementById("settingsModal"),
   apiKeyInput: document.getElementById("apiKeyInput"),
   saveKeyBtn: document.getElementById("saveKeyBtn"),
@@ -119,6 +123,17 @@ function setMode(mode) {
     p.classList.toggle("active", active);
     p.setAttribute("aria-checked", String(active));
   });
+}
+
+function setScriptTab(tabName) {
+  const showOriginal = tabName === "original";
+  els.scriptTabs.forEach((tab) => {
+    const active = tab.dataset.scriptTab === tabName;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-selected", String(active));
+  });
+  if (els.scriptOutput) els.scriptOutput.hidden = showOriginal;
+  if (els.originalTextOutput) els.originalTextOutput.hidden = !showOriginal;
 }
 
 function getApiKey() {
@@ -256,6 +271,10 @@ function bindEvents() {
     els.composeView.hidden = false;
   });
 
+  els.scriptTabs.forEach((tab) => {
+    tab.addEventListener("click", () => setScriptTab(tab.dataset.scriptTab));
+  });
+
   els.copyScriptBtn.addEventListener("click", async () => {
     if (!state.currentScript) return;
     try {
@@ -293,6 +312,9 @@ function bindEvents() {
   });
 
   els.openSettingsBtn.addEventListener("click", () => (els.settingsModal.hidden = false));
+  if (els.openSettingsInlineBtn) {
+    els.openSettingsInlineBtn.addEventListener("click", () => (els.settingsModal.hidden = false));
+  }
 
   document.querySelectorAll(".icon-close").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -374,6 +396,7 @@ async function handleGenerate() {
     return;
   }
 
+  state.originalText = rawText;
   closeSampleMenu();
   setLoading(true);
 
@@ -477,6 +500,11 @@ function openListenView(script, noticeMsg) {
   state.currentScript = script;
   state.chunks = splitIntoChunks(script);
   renderScriptChunks(state.chunks);
+
+  if (els.originalTextOutput) {
+    els.originalTextOutput.textContent = state.originalText;
+  }
+  setScriptTab("spoken");
 
   if (noticeMsg) {
     els.demoNotice.textContent = noticeMsg;
@@ -736,7 +764,6 @@ init();
   onScroll();
 })();
 
-
 /* =========================================================
    Desktop Header Scroll-Spy (Active Section Highlight)
    ========================================================= */
@@ -779,4 +806,29 @@ init();
   window.addEventListener("scroll", updateActiveLink, { passive: true });
   window.addEventListener("resize", updateActiveLink, { passive: true });
   updateActiveLink();
+})();
+
+/* =========================================================
+   GPU-Accelerated Section Scroll Reveal
+   ========================================================= */
+(function initScrollReveal() {
+  const targets = document.querySelectorAll(".home-section");
+  if (!targets.length || !("IntersectionObserver" in window)) return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+  );
+
+  targets.forEach((el) => {
+    el.classList.add("reveal-ready");
+    observer.observe(el);
+  });
 })();

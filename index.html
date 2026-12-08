@@ -37,6 +37,7 @@
         <a href="#howItWorks">How It Works</a>
         <a href="#threeVoices">Voices</a>
         <a href="#underTheHood">Under the Hood</a>
+        <a href="#apiSetup">Live AI</a>
         <a href="#quickFaq">FAQ</a>
       </nav>
 
@@ -175,7 +176,7 @@
       <!-- HOMEPAGE SHOWCASE SECTIONS -->
       <div class="home-showcase">
 
-        <!-- 1. Why Aloud Exists (Hackathon Problem Statement) -->
+        <!-- 1. Why Aloud Exists -->
         <section class="home-section" id="whyAloud" aria-labelledby="whyAloudTitle">
           <div class="section-header">
             <span class="section-kicker">The Global Problem</span>
@@ -224,8 +225,8 @@
             </div>
           </div>
         </section>
-        
-                <!-- 3. Before & After Comparison -->
+
+        <!-- 3. Before & After Comparison -->
         <section class="home-section" id="beforeAfter" aria-labelledby="beforeAfterTitle">
           <div class="section-header section-header-row">
             <div>
@@ -291,7 +292,7 @@
           </div>
         </section>
 
-        <!-- 5. Under the Hood (Merged Architecture + Built for Focus) -->
+        <!-- 5. Under the Hood -->
         <section class="home-section" id="underTheHood" aria-labelledby="underTheHoodTitle">
           <div class="section-header">
             <span class="section-kicker">Architecture</span>
@@ -320,16 +321,43 @@
             </div>
           </div>
         </section>
+                <!-- 6. Unlock Live AI (How to Get Your Free API Key) -->
+        <section class="home-section" id="apiSetup" aria-labelledby="apiSetupTitle">
+          <div class="section-header section-header-row">
+            <div>
+              <span class="section-kicker">Live AI Setup</span>
+              <h2 class="section-heading" id="apiSetupTitle">Unlock Live AI in 30 Seconds</h2>
+            </div>
+            <div class="api-setup-actions">
+              <a
+                class="ghost-btn"
+                href="https://aistudio.google.com/apikey"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Get Free Key &nearr;
+              </a>
+              <button type="button" class="primary-btn small-btn" id="openSettingsInlineBtn">
+                Paste Key
+              </button>
+            </div>
+          </div>
 
-        <!-- 6. Studio Shortcuts Strip -->
-        <section class="home-section" aria-labelledby="shortcutsTitle">
-          <div class="shortcuts-bar glass">
-            <span class="shortcuts-title" id="shortcutsTitle">Studio Controls</span>
-            <div class="shortcuts-list">
-              <span class="shortcut-chip"><kbd>Space</kbd> Play / Pause</span>
-              <span class="shortcut-chip"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> Skip Sentence</span>
-              <span class="shortcut-chip"><kbd>Click</kbd> Tap Line to Jump</span>
-              <span class="shortcut-chip"><kbd>.txt</kbd> Export Script</span>
+          <div class="steps-strip glass">
+            <div class="step-item">
+              <span class="step-num">01</span>
+              <h3>Open Google AI Studio</h3>
+              <p>Click <strong>Get Free Key</strong> above and sign in with any standard Google account—no credit card required.</p>
+            </div>
+            <div class="step-item">
+              <span class="step-num">02</span>
+              <h3>Create &amp; Copy Key</h3>
+              <p>Select <strong>Create API key</strong> on the free tier and copy your generated <code>AIza...</code> key.</p>
+            </div>
+            <div class="step-item">
+              <span class="step-num">03</span>
+              <h3>Save in Aloud</h3>
+              <p>Click <strong>Demo</strong> in the top bar (or <strong>Paste Key</strong>), drop in your key, and switch instantly to Live AI.</p>
             </div>
           </div>
         </section>
@@ -360,14 +388,6 @@
           </div>
         </section>
 
-        <!-- 8. Footer -->
-        <footer class="app-footer">
-          <span class="footer-brand">Aloud</span>
-          <span class="footer-note">Privacy-first &middot; Runs locally in your browser</span>
-          <a class="footer-link" href="https://github.com/ayuVcoder/Aloud" target="_blank" rel="noopener noreferrer">
-            GitHub
-          </a>
-        </footer>
       </div>
     </section>
 
@@ -439,15 +459,47 @@
           </div>
         </div>
 
-        <!-- Right Column: Live Highlighted Script -->
+        <!-- Right Column: Spoken vs. Original Script Card -->
         <article class="script-card glass">
+          <div class="script-card-top">
+            <div class="script-tabs" role="tablist" aria-label="Script comparison">
+              <button type="button" class="script-tab active" role="tab" aria-selected="true" data-script-tab="spoken">
+                Spoken Script
+              </button>
+              <button type="button" class="script-tab" role="tab" aria-selected="false" data-script-tab="original">
+                Original Text
+              </button>
+            </div>
+          </div>
+
           <div id="scriptOutput" class="script-text" aria-live="polite"></div>
+          <div id="originalTextOutput" class="script-text original-text" hidden></div>
+
           <p id="demoNotice" class="demo-notice" hidden>
             Demo Mode active — add a free Gemini API key in Settings for live AI rewriting on custom text.
           </p>
         </article>
       </div>
+
+      <!-- Studio Controls Strip (Moved from Compose View) -->
+      <div class="shortcuts-bar glass listen-shortcuts" aria-labelledby="shortcutsTitle">
+        <span class="shortcuts-title" id="shortcutsTitle">Studio Controls</span>
+        <div class="shortcuts-list">
+          <span class="shortcut-chip"><kbd>Space</kbd> Play / Pause</span>
+          <span class="shortcut-chip"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> Skip Sentence</span>
+          <span class="shortcut-chip"><kbd>Click</kbd> Tap Line to Jump</span>
+        </div>
+      </div>
     </section>
+
+    <!-- Shared Compact Footer -->
+    <footer class="app-footer">
+      <span class="footer-brand">Aloud</span>
+      <span class="footer-note">Privacy-first &middot; Runs locally in your browser</span>
+      <a class="footer-link" href="https://github.com/ayuVcoder/Aloud" target="_blank" rel="noopener noreferrer">
+        GitHub
+      </a>
+    </footer>
 
   </main>
 
@@ -494,6 +546,14 @@
         autocomplete="off"
       />
       <div class="modal-actions">
+        <a
+          class="ghost-btn"
+          href="https://aistudio.google.com/apikey"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Get Free Key &nearr;
+        </a>
         <button type="button" class="ghost-btn" id="clearKeyBtn">Clear Key</button>
         <button type="button" class="primary-btn small-btn" id="saveKeyBtn">Save Key</button>
       </div>
