@@ -52,26 +52,32 @@ Click any voice card on the homepage to open the **Prompt Inspector** and inspec
 
 ```text
 Aloud/
-├── index.html    # Compose View, Live AI setup guide, Listen View & modals
-├── style.css     # Warm Obsidian Metallic theme & responsive layout
-├── script.js     # Gemini API auto-fallback, Web Speech sync engine & UI state
-├── samples.js    # 10 offline-ready sample texts across all 3 voice modes
-└── README.md     # Setup guide and documentation
+├── index.html          # Semantic layout, Compose View, Live AI setup guide & Listen View
+├── style.css           # Design system, responsive grids & keyboard focus styles
+├── script.js           # Gemini API auto-fallback, Web Speech sync engine & localStorage
+├── samples.js          # 10 offline-ready sample texts with scripts across all 3 modes
+├── package.json        # Zero-dependency Node test runner script (`npm test`)
+├── tests/
+│   └── aloud.test.js   # Automated unit & security tests (node:test)
+└── README.md           # Project documentation, Live AI setup & testing guide
 ```
 
 ---
 
-## Running Locally
+## Running Locally & Tests
 
-No build tools or dependencies required—serve the folder over any local HTTP server:
+Aloud requires **no build tools or external packages**—serve the static files over HTTP so the browser's Web Speech API and `fetch` calls run properly:
 
 ```bash
+# Serve locally on http://localhost:8000
 python -m http.server 8000
 ```
 
-Open `http://localhost:8000` in Chrome, Edge, or Brave for the widest selection of Web Speech API voices.
+To run the automated test suite (requires Node.js 18+ with zero `npm install` dependencies):
 
----
+```bash
+npm test
+```
 
 ## Author
 
